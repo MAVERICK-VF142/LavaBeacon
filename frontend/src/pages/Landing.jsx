@@ -7,8 +7,8 @@ const TIERS = [
     name: "Free",
     price: "$0",
     period: "/mo",
-    blurb: "For testing integrations.",
-    features: ["100 draws / month", "Commit–reveal on every draw", "Public verify endpoint"],
+    blurb: "Read the public beacon, test draws.",
+    features: ["Unlimited beacon reads", "100 draws / month", "Public verify endpoints"],
   },
   {
     name: "Pro",
@@ -57,18 +57,35 @@ export default function Landing() {
     <div className="app">
       <div className="hero">
         <span className="eyebrow">LavaBeacon</span>
-        <h1>Provably fair randomness, mixed from six independent sources</h1>
+        <h1>Public randomness infrastructure, verifiable by anyone</h1>
         <p>
-          Every draw commits to a secret before the outcome exists, then
-          reveals it alongside a fresh mix of your OS's CSPRNG, scheduler
-          jitter, network timing, a public atmospheric-noise beacon, and
-          your caller's own seed — so anyone can recompute the result and
-          prove it wasn't changed after the fact. Built for raffles,
-          giveaways, game seeds, and anything where "trust us" isn't good
-          enough.
+          A signed, chained random value published on a fixed schedule —
+          no account, no request needed, in the spirit of drand and
+          NIST's beacon. Mixed live from six independent software entropy
+          sources. Need a private, on-demand draw instead (a raffle
+          winner, a game seed)? The same commit-reveal-verify machinery
+          powers that too — see below.
         </p>
       </div>
 
+      <div className="output-panel" style={{ marginTop: 8 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+          <div>
+            <div style={{ fontFamily: "var(--font-display)", fontWeight: 500, fontSize: 15 }}>
+              Watch it run right now
+            </div>
+            <div style={{ color: "var(--text-muted)", fontSize: 13, marginTop: 2 }}>
+              Live rounds, chain verification, and the public key to check
+              them yourself.
+            </div>
+          </div>
+          <Link to="/beacon" className="btn-primary" style={{ textDecoration: "none", display: "inline-block" }}>
+            Open the beacon
+          </Link>
+        </div>
+      </div>
+
+      <div className="section-heading">private draws: commit → reveal → verify</div>
       <div className="how-it-works">
         <div className="how-step">
           <span className="how-number">1</span>

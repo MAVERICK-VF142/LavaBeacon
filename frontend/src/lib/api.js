@@ -30,6 +30,65 @@ export async function fetchChainStatus() {
   return res.json();
 }
 
+export async function fetchLatestRound() {
+  const res = await fetch(`${API_BASE}/api/v1/beacon/latest`);
+  if (!res.ok) throw new Error("failed to fetch latest round");
+  return res.json();
+}
+
+export async function fetchRound(n) {
+  const res = await fetch(`${API_BASE}/api/v1/beacon/rounds/${n}`);
+  if (!res.ok) return null;
+  return res.json();
+}
+
+export async function fetchBeaconPublicKey() {
+  const res = await fetch(`${API_BASE}/api/v1/beacon/public-key`);
+  if (!res.ok) throw new Error("failed to fetch public key");
+  return res.text();
+}
+
+export async function verifyBeaconChain() {
+  const res = await fetch(`${API_BASE}/api/v1/beacon/chain/verify`);
+  if (!res.ok) throw new Error("failed to verify chain");
+  return res.json();
+}
+
+const DEMO_E2EE_BASE = `${API_BASE}/api/demo/e2ee`;
+
+export async function e2eeRegister(userId, identityPublicKey, prekeys) {
+  const res = await fetch(`${DEMO_E2EE_BASE}/identities`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ userId, identityPublicKey, prekeys }),
+  });
+  return res.json();
+}
+
+export async function e2eeFetchBundle(userId) {
+  const res = await fetch(`${DEMO_E2EE_BASE}/identities/${encodeURIComponent(userId)}/bundle`);
+  return res.json();
+}
+
+export async function e2eeFetchIdentity(userId) {
+  const res = await fetch(`${DEMO_E2EE_BASE}/identities/${encodeURIComponent(userId)}`);
+  return res.json();
+}
+
+export async function e2eeSendMessage(msg) {
+  const res = await fetch(`${DEMO_E2EE_BASE}/messages`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(msg),
+  });
+  return res.json();
+}
+
+export async function e2eeFetchMessages(userId) {
+  const res = await fetch(`${DEMO_E2EE_BASE}/messages/${encodeURIComponent(userId)}`);
+  return res.json();
+}
+
 export async function startCheckout(email) {
   const res = await fetch(`${API_BASE}/api/v1/billing/checkout`, {
     method: "POST",
@@ -41,7 +100,7 @@ export async function startCheckout(email) {
 }
 
 /** Connects to the live feed. Returns a cleanup function. */
-export function connectLiveFeed({ onContribution, onSnapshot, onStatus }) {
+export function connectLiveFeed({ onContribution, onSnapshot, onBeaconRound, onStatus }) {
   let ws;
   let closedByUs = false;
   let retryTimer;
@@ -59,6 +118,7 @@ export function connectLiveFeed({ onContribution, onSnapshot, onStatus }) {
         const data = JSON.parse(msg.data);
         if (data.type === "contribution") onContribution?.(data.event);
         if (data.type === "snapshot") onSnapshot?.(data.sources);
+        if (data.type === "beacon_round") onBeaconRound?.(data.round);
       } catch {
         /* ignore malformed frame */
       }

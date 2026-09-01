@@ -1,0 +1,11 @@
+{
+  "name": "@lavabeacon/e2ee-sdk",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "e2eeClient.js",
+  "dependencies": {
+    "@noble/curves": "^1.7.0",
+    "@noble/ciphers": "^1.1.0",
+    "@noble/hashes": "^1.6.1"
+  }
+}
